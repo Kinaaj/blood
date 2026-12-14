@@ -20,6 +20,11 @@
 </head>
 
 <body>
+    <script>
+        if (new URLSearchParams(window.location.search).get('mode') === 'view') {
+            document.body.classList.add('view-mode');
+        }
+    </script>
 
     <!-- Tlačítko zpět na hlavní rozcestník -->
     <a href="../" class="back-btn"><i class="fa-solid fa-arrow-left" style="margin-right: 8px;"></i> Zpět</a>
@@ -109,14 +114,20 @@
 
                 <h2>Nástroje</h2>
                 <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;">
-                    <button id="btn-clear" class="action-btn secondary"><i class="fa-solid fa-trash"></i> Smazat
+                    <button id="btn-toggle-mode" class="action-btn secondary mode-toggle-btn" type="button">
+                        <i class="fa-solid fa-eye"></i> Prohlížet
+                    </button>
+                    <button id="btn-toggle-series" class="action-btn secondary view-only-btn" type="button">
+                        <i class="fa-solid fa-toggle-off"></i> Zobrazit sérii
+                    </button>
+                    <button id="btn-clear" class="action-btn secondary edit-only-btn"><i class="fa-solid fa-trash"></i> Smazat
                         Skript</button>
                     <button id="btn-share" class="action-btn secondary"><i class="fa-solid fa-link"></i> Sdílet
                         Odkaz</button>
                     <button id="btn-download-json" class="action-btn secondary">
                         <i class="fa-solid fa-file-arrow-down"></i> Stáhnout
                     </button>
-                    <button id="btn-upload-json" class="action-btn secondary">
+                    <button id="btn-upload-json" class="action-btn secondary edit-only-btn">
                         <i class="fa-solid fa-file-arrow-up"></i> Nahrát
                     </button>
                     <!-- Skrytý input pro výběr souboru -->

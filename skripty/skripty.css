@@ -386,6 +386,7 @@
 /* Tlačítka karty */
 .script-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -402,6 +403,27 @@
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   gap: 6px;
+}
+
+.script-card-actions .btn-view {
+  flex: 1 1 100%;
+}
+
+.script-card-actions .btn-editor,
+.script-card-actions .btn-json {
+  flex: 1 1 calc(50% - 4px);
+}
+
+.script-card-actions .btn-editor {
+  background: rgba(155, 89, 182, 0.14);
+  border-color: rgba(192, 132, 252, 0.38);
+  color: #e9d5ff;
+}
+
+.script-card-actions .btn-editor:hover {
+  background: rgba(155, 89, 182, 0.28);
+  border-color: rgba(192, 132, 252, 0.65);
+  color: #ffffff;
 }
 
 .action-btn.primary {
@@ -984,6 +1006,13 @@
 .scripts-grid.compact-scripts-view .script-card-actions {
   gap: 8px !important;
   margin-left: 8px !important;
+  flex-wrap: nowrap !important;
+}
+
+.scripts-grid.compact-scripts-view .script-card-actions .action-btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 7px 13px !important;
 }
 
 /* SEKCE OBTÍŽNOSTÍ (2 ŘÁDKY POD SEBOU) */
@@ -2014,6 +2043,26 @@
     font-size: 0.88rem;
   }
 
+  .scripts-grid.compact-scripts-view .script-card-bottom {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .scripts-grid.compact-scripts-view .script-card-actions {
+    flex: 1 1 100% !important;
+    margin-left: 0 !important;
+    flex-wrap: wrap !important;
+  }
+
+  .scripts-grid.compact-scripts-view .script-card-actions .btn-view {
+    flex: 1 1 100% !important;
+  }
+
+  .scripts-grid.compact-scripts-view .script-card-actions .btn-editor,
+  .scripts-grid.compact-scripts-view .script-card-actions .btn-json {
+    flex: 1 1 calc(50% - 4px) !important;
+  }
+
   /* VYPNUTÍ HOVER EFEKTŮ A POHYBŮ TLAČÍTEK NA MOBILU */
   *,
   button,
@@ -2091,6 +2140,16 @@
     background: rgba(255, 255, 255, 0.08) !important;
     border-color: rgba(255, 255, 255, 0.15) !important;
     color: #ddd !important;
+    box-shadow: none !important;
+  }
+
+  .script-card-actions .btn-editor,
+  .script-card-actions .btn-editor:hover,
+  .script-card-actions .btn-editor:active,
+  .script-card-actions .btn-editor:focus {
+    background: rgba(155, 89, 182, 0.14) !important;
+    border-color: rgba(192, 132, 252, 0.38) !important;
+    color: #e9d5ff !important;
     box-shadow: none !important;
   }
 }

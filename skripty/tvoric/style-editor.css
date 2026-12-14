@@ -2047,3 +2047,81 @@ main.editor-main {
         display: none !important;
     }
 }
+
+/* ==========================================================================
+   MÓD PROHLÍŽENÍ SKRIPTU (body.view-mode)
+   ========================================================================== */
+
+.view-only-btn {
+    display: none;
+}
+
+.action-btn.mode-toggle-btn {
+    background: rgba(155, 89, 182, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #f3e8ff;
+}
+
+.action-btn.mode-toggle-btn:hover {
+    background: rgba(155, 89, 182, 0.32);
+    border-color: #e9d5ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(155, 89, 182, 0.4);
+}
+
+.action-btn.secondary.series-active {
+    background: rgba(155, 89, 182, 0.28);
+    border-color: #c084fc;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(155, 89, 182, 0.35);
+}
+
+body.view-mode .view-only-btn {
+    display: flex;
+}
+
+body.view-mode .edit-only-btn {
+    display: none !important;
+}
+
+body.view-mode .editor-layout > aside:first-of-type {
+    display: none !important;
+}
+
+body.view-mode #script-validation-bar,
+body.view-mode .header-warning-icon {
+    display: none !important;
+}
+
+body.view-mode .editor-role-item .editor-role-remove {
+    display: none !important;
+}
+
+body.view-mode #mobile-toggle-chars-btn {
+    display: none !important;
+}
+
+@media (min-width: 1201px) {
+    body.view-mode .editor-panel.transparent-panel,
+    body.view-mode .editor-panel.transparent-panel.expanded-sidebar {
+        margin-left: clamp(160px, 15vw, 290px) !important;
+        margin-right: clamp(355px, 23vw, 440px) !important;
+    }
+}
+
+body.view-mode .script-meta-inputs input {
+    cursor: default;
+    background: rgba(0, 0, 0, 0.28);
+    border-color: rgba(255, 255, 255, 0.08);
+    user-select: text;
+}
+
+body.view-mode .script-meta-inputs input:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+body.view-mode .script-meta-inputs input::placeholder {
+    color: transparent;
+}

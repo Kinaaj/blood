@@ -622,6 +622,7 @@ function createScriptCard(filename, scriptData) {
 
   const rawJsonUrl = `./data/saved-scripts/${filename}`;
   const editorUrl = `./tvoric/?file=${encodeURIComponent(filename)}`;
+  const viewUrl = `./tvoric/?file=${encodeURIComponent(filename)}&mode=view`;
 
   cardElement.innerHTML = `
     <div class="card-detail-badge" title="Kliknutím zobrazíš detail skriptu">
@@ -661,7 +662,10 @@ function createScriptCard(filename, scriptData) {
         </div>
       </div>
       <div class="script-card-actions">
-        <a href="${editorUrl}" class="action-btn primary btn-editor">
+        <a href="${viewUrl}" class="action-btn primary btn-view">
+          <i class="fa-solid fa-eye"></i> Prohlížet
+        </a>
+        <a href="${editorUrl}" class="action-btn secondary btn-editor">
           <i class="fa-solid fa-pen-nib"></i> Editovat
         </a>
         <a href="${rawJsonUrl}" download="${filename}" class="action-btn secondary btn-json" title="Stáhnout JSON">

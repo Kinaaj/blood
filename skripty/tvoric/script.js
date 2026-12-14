@@ -24,6 +24,9 @@ function getRomanNumeral(num) {
 // Stav aplikace
 let activeScriptKeywords = []; // Výchozí postavy
 let scriptMeta = { name: "", author: "" };
+let isViewMode = new URLSearchParams(window.location.search).get('mode') === 'view';
+let showSeriesInView = false;
+let loadedFromFile = null;
 
 // Elementy
 const metaTitleInput = document.getElementById('meta-title');
@@ -39,8 +42,47 @@ const btnClear = document.getElementById('btn-clear');
 const btnDownloadJson = document.getElementById('btn-download-json');
 const btnUploadJson = document.getElementById('btn-upload-json');
 const inputUploadJson = document.getElementById('input-upload-json');
+const btnToggleMode = document.getElementById('btn-toggle-mode');
+const btnToggleSeries = document.getElementById('btn-toggle-series');
 let showAbilitiesInTvoric = false;
 let creatorCategoryFilter = 'all';
+
+function applyModeUI() {
+    document.body.classList.toggle('view-mode', isViewMode);
+
+    if (metaTitleInput) metaTitleInput.readOnly = isViewMode;
+    if (metaAuthorInput) metaAuthorInput.readOnly = isViewMode;
+
+    if (btnToggleMode) {
+        if (isViewMode) {
+            btnToggleMode.innerHTML = '<i class="fa-solid fa-pen-nib"></i> Editovat';
+            btnToggleMode.title = 'Přepnout do režimu editace';
+        } else {
+            btnToggleMode.innerHTML = '<i class="fa-solid fa-eye"></i> Prohlížet';
+            btnToggleMode.title = 'Přepnout do režimu prohlížení';
+        }
+    }
+
+    if (btnToggleSeries) {
+        btnToggleSeries.classList.toggle('series-active', showSeriesInView);
+        btnToggleSeries.innerHTML = showSeriesInView
+            ? '<i class="fa-solid fa-toggle-on"></i> Zobrazit sérii'
+            : '<i class="fa-solid fa-toggle-off"></i> Zobrazit sérii';
+    }
+
+    if (isViewMode) {
+        const charsDrawer = document.querySelector('.editor-layout > aside:first-of-type');
+        if (charsDrawer && charsDrawer.classList.contains('mobile-drawer-open')) {
+            charsDrawer.classList.remove('mobile-drawer-open');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (backdrop) backdrop.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.title = scriptMeta.name ? `👁️ ${scriptMeta.name} | Blood` : '👁️ Prohlížení Skriptu | Blood';
+    } else {
+        document.title = '🖋️ Tvorba Skriptu | Blood';
+    }
+}
 
 // --- INICIALIZACE ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -71,14 +113,35 @@ document.addEventListener('DOMContentLoaded', () => {
     // Listenery pro meta informace
     if (metaTitleInput) {
         metaTitleInput.addEventListener('input', (e) => {
+            if (isViewMode) return;
+            loadedFromFile = null;
             scriptMeta.name = e.target.value;
             updateUrlWithScript();
         });
     }
     if (metaAuthorInput) {
         metaAuthorInput.addEventListener('input', (e) => {
+            if (isViewMode) return;
+            loadedFromFile = null;
             scriptMeta.author = e.target.value;
             updateUrlWithScript();
+        });
+    }
+
+    // Přepínání módu Prohlížet / Editovat
+    if (btnToggleMode) {
+        btnToggleMode.addEventListener('click', () => {
+            isViewMode = !isViewMode;
+            renderAll();
+        });
+    }
+
+    // Přepínání zobrazení římského čísla série v módu Prohlížet
+    if (btnToggleSeries) {
+        btnToggleSeries.addEventListener('click', () => {
+            showSeriesInView = !showSeriesInView;
+            applyModeUI();
+            renderMiddleEditor();
         });
     }
 
@@ -101,8 +164,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (btnClear) {
         btnClear.addEventListener('click', () => {
+            if (isViewMode) return;
             const msg = currentLang === 'cz' ? 'Opravdu chcete smazat celý setlist?' : 'Are you sure you want to clear the entire setlist?';
             if (confirm(msg)) {
+                loadedFromFile = null;
                 activeScriptKeywords = [];
                 renderAll();
             }
@@ -141,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- HLAVNÍ RENDEROVÁNÍ ---
 function renderAll() {
+    applyModeUI();
     renderSidebar();
     renderMiddleEditor();
     renderScriptValidationBar();
@@ -167,6 +233,12 @@ function escapeHtml(str) {
 function renderScriptValidationBar() {
     const bar = document.getElementById('script-validation-bar');
     if (!bar) return;
+
+    if (isViewMode) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+    }
 
     const warnings = [];
     Object.keys(recommendedCategoryTargets).forEach(type => {
@@ -316,6 +388,8 @@ function renderSidebar() {
 
 // Přidání / Odebrání role
 function toggleRole(keyword) {
+    if (isViewMode) return;
+    loadedFromFile = null;
     const index = activeScriptKeywords.indexOf(keyword);
     if (index > -1) {
         activeScriptKeywords.splice(index, 1);
@@ -371,7 +445,7 @@ function renderMiddleEditor() {
         }
 
         let headerWarningHtml = '';
-        if (recommendedCategoryTargets[type]) {
+        if (!isViewMode && recommendedCategoryTargets[type]) {
             const config = recommendedCategoryTargets[type];
             if (count < config.target) {
                 const msg = `Doporučený počet ${config.name} ve skriptu je ${config.target} (aktuálně: ${count}/${config.target}).`;
@@ -404,8 +478,13 @@ function renderMiddleEditor() {
                 setupHtml = `<span class="setup-text"> ${getTranslation(role, 'setup_reminder')}</span>`;
             }
 
-            const romanEdition = typeof getRomanNumeral === 'function' ? getRomanNumeral(role.edition) : '';
+            const shouldShowEdition = !isViewMode || showSeriesInView;
+            const romanEdition = (shouldShowEdition && typeof getRomanNumeral === 'function') ? getRomanNumeral(role.edition) : '';
             const editionBadgeHtml = romanEdition ? `<span class="role-edition-badge">${romanEdition}</span>` : '';
+            const removeBtnHtml = isViewMode ? '' : `
+                <button class="editor-role-remove" onclick="toggleRole('${role.keyword}')" title="Odebrat ze skriptu">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>`;
 
             const card = document.createElement('div');
             card.className = 'editor-role-item';
@@ -416,9 +495,7 @@ function renderMiddleEditor() {
                   <span class="editor-role-name">${getTranslation(role, 'name')} ${jinxIconsHtml}</span>
                   <span class="editor-role-ability">${abilityHtml}${setupHtml}</span>
                 </div>
-                <button class="editor-role-remove" onclick="toggleRole('${role.keyword}')" title="Odebrat ze skriptu">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
+                ${removeBtnHtml}
             `;
             groupDiv.appendChild(card);
         });
@@ -531,11 +608,29 @@ function updateDjinnJinxes(activeJinxes, hasExtraSectionsStarted) {
 
 // --- URL SDÍLENÍ ---
 function updateUrlWithScript() {
-    const payload = [{ id: "_meta", name: scriptMeta.name, author: scriptMeta.author }, ...activeScriptKeywords];
-    const jsonStr = JSON.stringify(payload);
-    const encoded = btoa(encodeURIComponent(jsonStr));
     const newUrl = new URL(window.location.href);
-    newUrl.searchParams.set('script', encoded);
+
+    if (loadedFromFile) {
+        newUrl.searchParams.set('file', loadedFromFile);
+        newUrl.searchParams.delete('script');
+    } else {
+        newUrl.searchParams.delete('file');
+        if (activeScriptKeywords.length > 0 || scriptMeta.name || scriptMeta.author) {
+            const payload = [{ id: "_meta", name: scriptMeta.name, author: scriptMeta.author }, ...activeScriptKeywords];
+            const jsonStr = JSON.stringify(payload);
+            const encoded = btoa(encodeURIComponent(jsonStr));
+            newUrl.searchParams.set('script', encoded);
+        } else {
+            newUrl.searchParams.delete('script');
+        }
+    }
+
+    if (isViewMode) {
+        newUrl.searchParams.set('mode', 'view');
+    } else {
+        newUrl.searchParams.delete('mode');
+    }
+
     window.history.replaceState({ path: newUrl.href }, '', newUrl.href);
 }
 
@@ -543,8 +638,10 @@ function loadScriptFromUrl() {
     const urlParams = new URLSearchParams(window.location.search);
     const fileParam = urlParams.get('file');
     const scriptParam = urlParams.get('script');
+    isViewMode = urlParams.get('mode') === 'view';
 
     if (fileParam) {
+        loadedFromFile = fileParam;
         fetch(`./../data/saved-scripts/${fileParam}`)
             .then(res => res.json())
             .then(parsed => {
@@ -883,7 +980,7 @@ function printScript() {
 }
 // 2. Systémová ochrana pro náhodný refresh (F5) nebo zavření karty
 window.addEventListener('beforeunload', (e) => {
-    if (activeScriptKeywords && activeScriptKeywords.length > 0) {
+    if (!isViewMode && activeScriptKeywords && activeScriptKeywords.length > 0) {
         const msg = currentLang === 'cz'
             ? 'Máš rozpracovaný skript. Opravdu chceš odejít? Pokud si neuložíš soubor nebo nezkopíruješ odkaz, skript bude ztracen!'
             : 'You have an unsaved script. Are you sure you want to leave? If you do not save the file or copy the link, the script will be lost!';
@@ -972,6 +1069,7 @@ function uploadScriptJson(event) {
             }
 
             // 2. Překreslení celého editoru a aktualizace URL
+            loadedFromFile = null;
             renderAll();
 
         } catch (err) {
