@@ -1747,6 +1747,18 @@ main.editor-main {
         top: 25px !important;
     }
 
+    /* PRAVÝ PANEL (NÁSTROJE & TISK) MUSÍ NA MOBILU UMĚT SCROLLOVAT */
+    .editor-settings {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .editor-settings > img {
+        max-width: 170px !important;
+        margin: 14px auto 4px auto !important;
+        flex-shrink: 0;
+    }
+
     /* VERNÁ KOPIE 2-SLOUBCOVÉ KOMPAKTNÍ MŘÍŽKY ROLÍ Z FILTER MODALU */
     .sidebar-char-list {
         display: grid !important;
@@ -2062,11 +2074,13 @@ main.editor-main {
     color: #f3e8ff;
 }
 
-.action-btn.mode-toggle-btn:hover {
-    background: rgba(155, 89, 182, 0.32);
-    border-color: #e9d5ff;
-    color: #ffffff;
-    box-shadow: 0 0 14px rgba(155, 89, 182, 0.4);
+@media (hover: hover) {
+    .action-btn.mode-toggle-btn:hover {
+        background: rgba(155, 89, 182, 0.32);
+        border-color: #e9d5ff;
+        color: #ffffff;
+        box-shadow: 0 0 14px rgba(155, 89, 182, 0.4);
+    }
 }
 
 .action-btn.secondary.series-active {
@@ -2099,6 +2113,35 @@ body.view-mode .editor-role-item .editor-role-remove {
 
 body.view-mode #mobile-toggle-chars-btn {
     display: none !important;
+}
+
+body.view-mode main.editor-main {
+    overflow-x: clip;
+}
+
+@media (max-width: 900px) {
+    body.view-mode .editor-panel.transparent-panel {
+        padding-top: 64px !important;
+    }
+
+    body.view-mode #mobile-toggle-tools-btn {
+        background: linear-gradient(135deg, #9b59b6, #7e22ce);
+        color: #fff;
+        border-color: #c084fc;
+        box-shadow: 0 4px 14px rgba(126, 34, 206, 0.4);
+    }
+}
+
+@media (max-width: 700px) {
+    body.view-mode .editor-panel.transparent-panel {
+        padding-top: 56px !important;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+    body.view-mode .editor-panel.transparent-panel {
+        padding-top: 68px;
+    }
 }
 
 @media (min-width: 1201px) {

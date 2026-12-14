@@ -132,6 +132,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnToggleMode) {
         btnToggleMode.addEventListener('click', () => {
             isViewMode = !isViewMode;
+            const toolsDrawer = document.querySelector('aside.editor-settings');
+            const charsDrawer = document.querySelector('.editor-layout > aside:first-of-type');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (toolsDrawer) toolsDrawer.classList.remove('mobile-drawer-open');
+            if (charsDrawer) charsDrawer.classList.remove('mobile-drawer-open');
+            if (backdrop) backdrop.classList.remove('active');
+            document.body.style.overflow = '';
             renderAll();
         });
     }
