@@ -49,7 +49,7 @@ async function loadAllScripts() {
   if (!container) return;
 
   try {
-    const indexResponse = await fetch('./data/saved-scripts/index.json');
+    const indexResponse = await fetch('./data/saved-scripts/index.json', { cache: 'no-cache' });
     if (!indexResponse.ok) {
       throw new Error(`Nepodařilo se načíst index skriptů (${indexResponse.status})`);
     }
@@ -67,7 +67,7 @@ async function loadAllScripts() {
 
     const scriptPromises = scriptFiles.map(async (filename) => {
       try {
-        const res = await fetch(`./data/saved-scripts/${filename}`);
+        const res = await fetch(`./data/saved-scripts/${filename}`, { cache: 'no-cache' });
         if (!res.ok) return null;
         const data = await res.json();
 

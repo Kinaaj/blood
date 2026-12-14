@@ -649,7 +649,7 @@ function loadScriptFromUrl() {
 
     if (fileParam) {
         loadedFromFile = fileParam;
-        fetch(`./../data/saved-scripts/${fileParam}`)
+        fetch(`./../data/saved-scripts/${fileParam}`, { cache: 'no-cache' })
             .then(res => res.json())
             .then(parsed => {
                 if (Array.isArray(parsed)) {
